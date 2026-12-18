@@ -24,6 +24,7 @@ app.use(
             const normalizedOrigin = origin.replace(/\/+$/, '');
             if (
                 allowedOrigins.includes(normalizedOrigin) ||
+                /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalizedOrigin) ||
                 /^http:\/\/localhost:\d+$/.test(normalizedOrigin)
             ) {
                 return callback(null, true);
@@ -73,6 +74,9 @@ app.use('/api/tracker', requireDatabase, require('./routes/tracker'));
 // Global error handler
 app.use((err, req, res, next) => {
     console.error('Unhandled error:', err.message);
+    if (err.type === 'entity.parse.failed') {
+        return res.status(400).json({ msg: 'Invalid JSON payload' });
+    }
     if (err.message && err.message.startsWith('CORS blocked')) {
         return res.status(403).json({ msg: err.message });
     }

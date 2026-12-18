@@ -79,13 +79,25 @@ const calculateDietPlan = (weight, height, age, gender, activityLevel, goal) => 
 };
 
 router.post('/calculate', async (req, res) => {
-    const { weight, height, age, gender, activityLevel, goal } = req.body;
+    const weight = Number(req.body.weight);
+    const height = Number(req.body.height);
+    const age = Number(req.body.age);
+    const { gender, activityLevel, goal } = req.body;
+
+    if (!weight || !height || !age || weight <= 0 || height <= 0 || age <= 0) {
+        return res.status(400).json({ msg: 'Valid height, weight, and age are required' });
+    }
+
+    if (!['lose_weight', 'maintain_weight', 'gain_weight'].includes(goal)) {
+        return res.status(400).json({ msg: 'Invalid goal selected' });
+    }
+
     try {
         const result = calculateDietPlan(weight, height, age, gender, activityLevel, goal);
         res.json(result);
     } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        console.error('Planner calculate error:', err.message);
+        res.status(500).json({ msg: 'Server Error' });
     }
 });
 

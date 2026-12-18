@@ -4,17 +4,16 @@ import ProfilePage from './pages/ProfilePage';
 import Dashboard from './pages/Dashboard';
 import Progress from './pages/Progress';
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from './api';
 
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() =>
+    Boolean(localStorage.getItem('token'))
+  );
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) setIsAuthenticated(true);
-
-    // Global Axios Interceptor for 401
-    const interceptor = axios.interceptors.response.use(
+    // Global API Interceptor for 401
+    const interceptor = api.interceptors.response.use(
       (response) => response,
       (error) => {
         if (error.response && error.response.status === 401) {
@@ -26,7 +25,7 @@ function App() {
     );
 
     return () => {
-      axios.interceptors.response.eject(interceptor);
+      api.interceptors.response.eject(interceptor);
     };
   }, []);
 

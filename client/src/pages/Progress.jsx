@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import Calendar from '../components/Calendar';
+import api from '../api';
 
 const Progress = ({ setAuth }) => {
     const [logs, setLogs] = useState([]);
@@ -11,17 +11,10 @@ const Progress = ({ setAuth }) => {
     useEffect(() => {
         const fetchHistory = async () => {
             try {
-                const token = localStorage.getItem('token');
-                const config = {
-                    headers: {
-                        'x-auth-token': token
-                    }
-                };
-
-                const userRes = await axios.get('http://localhost:5000/api/auth/me', config);
+                const userRes = await api.get('/api/auth/me');
                 setUser(userRes.data);
 
-                const res = await axios.get('http://localhost:5000/api/tracker/history', config);
+                const res = await api.get('/api/tracker/history');
                 setLogs(res.data);
             } catch (err) {
                 console.error(err);

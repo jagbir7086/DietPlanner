@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import api from '../api';
 
 const Auth = ({ setAuth }) => {
     const [isLogin, setIsLogin] = useState(true);
@@ -19,19 +19,11 @@ const Auth = ({ setAuth }) => {
     const onSubmit = async e => {
         e.preventDefault();
         try {
-            const config = {
-                headers: {
-                    'Content-Type': 'application/json'
-                }
-            };
+            const payload = isLogin ? { email, password } : { username, email, password };
 
-            const body = JSON.stringify(isLogin ? { email, password } : { username, email, password });
+            const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
 
-            const url = isLogin
-                ? 'http://localhost:5000/api/auth/login'
-                : 'http://localhost:5000/api/auth/register';
-
-            const res = await axios.post(url, body, config);
+            const res = await api.post(endpoint, payload);
 
             if (res.data.token) {
                 localStorage.setItem('token', res.data.token);
@@ -39,8 +31,8 @@ const Auth = ({ setAuth }) => {
                 navigate('/details');
             }
         } catch (err) {
-            console.error(err.response?.data);
-            setError(err.response?.data?.msg || 'Authentication Failed');
+            console.error(err.response?.data || err.message);
+            setError(err.response?.data?.msg || err.message || 'Authentication Failed');
         }
     };
 

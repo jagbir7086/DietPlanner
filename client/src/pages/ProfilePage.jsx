@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import api from '../api';
 
 const ProfilePage = ({ setAuth }) => {
     const navigate = useNavigate();
@@ -26,11 +26,8 @@ const ProfilePage = ({ setAuth }) => {
                     setLoading(false);
                     return;
                 }
-                const config = {
-                    headers: { 'x-auth-token': token }
-                };
 
-                const res = await axios.get('http://localhost:5000/api/profile', config);
+                const res = await api.get('/api/profile');
 
                 if (res.data) {
                     setFormData({
@@ -60,14 +57,6 @@ const ProfilePage = ({ setAuth }) => {
     const onSubmit = async e => {
         e.preventDefault();
         try {
-            const token = localStorage.getItem('token');
-            const config = {
-                headers: {
-                    'Content-Type': 'application/json',
-                    'x-auth-token': token
-                }
-            };
-
             // Convert numeric fields to numbers to ensure correct data types
             const profileData = {
                 ...formData,
@@ -77,10 +66,10 @@ const ProfilePage = ({ setAuth }) => {
             };
 
             // 1. Save Profile
-            await axios.post('http://localhost:5000/api/profile', profileData, config);
+            await api.post('/api/profile', profileData);
 
             // 2. Calculate Plan (for Dashboard state)
-            const planRes = await axios.post('http://localhost:5000/api/planner/calculate', profileData, config);
+            const planRes = await api.post('/api/planner/calculate', profileData);
 
             // 3. Navigate
             navigate('/dashboard', { state: { result: planRes.data } });

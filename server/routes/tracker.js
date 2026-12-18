@@ -34,8 +34,8 @@ router.post('/log', auth, async (req, res) => {
         await log.save();
         res.json(log);
     } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        console.error('Tracker log error:', err.message);
+        res.status(500).json({ msg: 'Server Error' });
     }
 });
 
@@ -46,8 +46,8 @@ router.get('/history', auth, async (req, res) => {
         const logs = await WorkoutLog.find({ user: req.user.id }).sort({ date: -1 });
         res.json(logs);
     } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        console.error('Tracker history error:', err.message);
+        res.status(500).json({ msg: 'Server Error' });
     }
 });
 

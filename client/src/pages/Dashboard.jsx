@@ -1,47 +1,39 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../api';
+
+const formatLocalDate = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+};
 
 const Dashboard = ({ setAuth }) => {
     const location = useLocation();
     const navigate = useNavigate();
 
     // Initial state from navigation or null
-    const [result, setResult] = useState(location.state?.result || null);
+    const initialResult = location.state?.result || null;
+    const [result, setResult] = useState(initialResult);
 
     // State for user data
     const [user, setUser] = useState(null);
-    const [logs, setLogs] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const token = localStorage.getItem('token');
-                const config = {
-                    headers: { 'x-auth-token': token }
-                };
-
                 // 1. Fetch User Data
-                const userRes = await axios.get('http://localhost:5000/api/auth/me', config);
+                const userRes = await api.get('/api/auth/me');
                 setUser(userRes.data);
 
-                // 2. Fetch History
-                const historyRes = await axios.get('http://localhost:5000/api/tracker/history', config);
-                setLogs(historyRes.data);
-
-                // 3. If no result (plan) passed in state, try to fetch profile and calculate it
-                if (!result) {
+                // 2. If no result (plan) passed in state, try to fetch profile and calculate it
+                if (!initialResult) {
                     try {
-                        const profileRes = await axios.get('http://localhost:5000/api/profile', config);
+                        const profileRes = await api.get('/api/profile');
                         if (profileRes.data) {
-                            // Calculate plan based on saved profile
-                            const planRes = await axios.post('http://localhost:5000/api/planner/calculate', profileRes.data, {
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'x-auth-token': token
-                                }
-                            });
+                            const planRes = await api.post('/api/planner/calculate', profileRes.data);
                             setResult(planRes.data);
                         }
                     } catch (profileErr) {
@@ -59,7 +51,7 @@ const Dashboard = ({ setAuth }) => {
             }
         };
         fetchData();
-    }, []); // Run on mount
+    }, [initialResult]);
 
     const handleLogout = () => {
         localStorage.removeItem('token');
@@ -70,21 +62,13 @@ const Dashboard = ({ setAuth }) => {
         if (!result) return;
         const { exercises } = result;
         try {
-            const token = localStorage.getItem('token');
-            const config = {
-                headers: {
-                    'x-auth-token': token,
-                    'Content-Type': 'application/json'
-                }
-            };
-
-            const today = new Date().toISOString().split('T')[0];
+            const today = formatLocalDate(new Date());
             const completedExercises = exercises.map(ex => ex.name);
 
-            await axios.post('http://localhost:5000/api/tracker/log', {
+            await api.post('/api/tracker/log', {
                 date: today,
                 exercises: completedExercises
-            }, config);
+            });
 
             // Redirect to Progress page
             navigate('/progress');

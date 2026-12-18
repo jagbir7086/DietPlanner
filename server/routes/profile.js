@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
 const Profile = require('../models/Profile');
-const User = require('../models/User');
 
 // @route   GET api/profile
 // @desc    Get current user's profile
@@ -14,8 +13,8 @@ router.get('/', auth, async (req, res) => {
         }
         res.json(profile);
     } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        console.error('Get profile error:', err.message);
+        res.status(500).json({ msg: 'Server Error' });
     }
 });
 
@@ -24,37 +23,37 @@ router.get('/', auth, async (req, res) => {
 router.post('/', auth, async (req, res) => {
     const { height, weight, age, gender, activityLevel, goal } = req.body;
 
-    // Build profile object
     const profileFields = {
         user: req.user.id,
-        height,
-        weight,
-        age,
+        height: Number(height),
+        weight: Number(weight),
+        age: Number(age),
         gender,
         activityLevel,
-        goal
+        goal,
     };
 
     try {
         let profile = await Profile.findOne({ user: req.user.id });
 
         if (profile) {
-            // Update
             profile = await Profile.findOneAndUpdate(
                 { user: req.user.id },
                 { $set: profileFields },
-                { new: true }
+                { returnDocument: 'after', runValidators: true }
             );
             return res.json(profile);
         }
 
-        // Create
         profile = new Profile(profileFields);
         await profile.save();
         res.json(profile);
     } catch (err) {
-        console.error(err.message);
-        res.status(500).send('Server Error');
+        if (err.name === 'ValidationError') {
+            return res.status(400).json({ msg: err.message });
+        }
+        console.error('Save profile error:', err.message);
+        res.status(500).json({ msg: 'Server Error' });
     }
 });
 

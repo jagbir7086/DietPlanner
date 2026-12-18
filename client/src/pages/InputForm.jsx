@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import api from '../api';
 
 const InputForm = ({ setAuth }) => {
     const [formData, setFormData] = useState({
@@ -25,11 +25,7 @@ const InputForm = ({ setAuth }) => {
             // For now, we will pass it to the plan generator directly or save in local state/context
             // We will send it to the planner API
 
-            const config = {
-                headers: { 'Content-Type': 'application/json' }
-            };
-
-            const res = await axios.post('http://localhost:5000/api/planner/calculate', formData, config);
+            const res = await api.post('/api/planner/calculate', formData);
 
             // Navigate to dashboard with result state
             navigate('/dashboard', { state: { result: res.data } });

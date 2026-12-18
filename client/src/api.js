@@ -1,6 +1,10 @@
 import axios from 'axios';
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000')
+const DEFAULT_API_URL = import.meta.env.PROD
+    ? 'https://dietplanner-ufzu.onrender.com'
+    : 'http://localhost:5000';
+
+const API_BASE_URL = (import.meta.env.VITE_API_URL || DEFAULT_API_URL)
     .trim()
     .replace(/\/+$/, '');
 
